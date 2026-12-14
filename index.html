@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گالری فیلم و عکس</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, sans-serif;
+    background: #111;
+    color: #eee;
+    padding: 20px;
+    text-align: center;
+  }
+  h1 { margin-bottom: 20px; font-size: 22px; }
+
+  /* تب‌ها */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+  }
+  .tab-btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    background: #222;
+    color: #eee;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+  }
+  .tab-btn:hover { background: #333; }
+  .tab-btn.active {
+    background: #e50914;
+    color: #fff;
+  }
+
+  /* بخش‌ها */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* گرید زیر هم (یک ستون) */
+  .list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  /* آیتم‌ها */
+  .item {
+    width: 100%;
+    max-width: 480px;
+    cursor: pointer;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #1c1c1c;
+    transition: transform 0.2s;
+  }
+  .item:hover { transform: scale(1.02); }
+
+  .item img,
+  .item video {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+  }
+
+  /* لایت‌باکس */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+
+  .lightbox-content {
+    max-width: 95%;
+    max-height: 90vh;
+    border-radius: 10px;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 32px;
+    color: #fff;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>گالری فیلم و عکس</h1>
+
+<!-- تب‌ها -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('videos', this)">🎬 فیلم</button>
+  <button class="tab-btn" onclick="showTab('images', this)">🖼️ عکس</button>
+</div>
+
+<!-- بخش فیلم‌ها -->
+<div id="videos" class="section active">
+  <div class="list">
+    <!-- برای هر فیلم یک آیتم اضافه کن -->
+    <div class="item" onclick="openLightbox('demo1.mp4', 'video')">
+      <video muted preload="metadata">
+        <source src="demo1.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="item" onclick="openLightbox('demo2.mp4', 'video')">
+      <video muted preload="metadata">
+        <source src="demo2.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</div>
+
+<!-- بخش عکس‌ها -->
+<div id="images" class="section">
+  <div class="list">
+    <!-- برای هر عکس یک آیتم اضافه کن -->
+    <div class="item" onclick="openLightbox('photo1.jpg', 'image')">
+      <img src="photo1.jpg" alt="عکس ۱" loading="lazy">
+    </div>
+
+    <div class="item" onclick="openLightbox('photo2.jpg', 'image')">
+      <img src="photo2.jpg" alt="عکس ۲" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<!-- لایت‌باکس -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="close-btn" onclick="closeLightbox(event)">✕</button>
+  <div id="lightbox-body"></div>
+</div>
+
+<script>
+  // تغییر تب
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // باز کردن لایت‌باکس
+  function openLightbox(src, type) {
+    const body = document.getElementById('lightbox-body');
+    body.innerHTML = '';
+
+    if (type === 'video') {
+      const v = document.createElement('video');
+      v.src = src;
+      v.controls = true;
+      v.autoplay = true;
+      v.className = 'lightbox-content';
+      body.appendChild(v);
+    } else {
+      const img = document.createElement('img');
+      img.src = src;
+      img.className = 'lightbox-content';
+      body.appendChild(img);
+    }
+
+    document.getElementById('lightbox').classList.add('open');
+  }
+
+  // بستن لایت‌باکس
+  function closeLightbox(e) {
+    if (e.target.id === 'lightbox' || e.target.classList.contains('close-btn')) {
+      const lb = document.getElementById('lightbox');
+      lb.classList.remove('open');
+      document.getElementById('lightbox-body').innerHTML = ''; // توقف پخش فیلم
+    }
+  }
+
+  // بستن با کلید Esc
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.getElementById('lightbox').classList.remove('open');
+      document.getElementById('lightbox-body').innerHTML = '';
+    }
+  });
+</script>
+
+</body>
+</html>
